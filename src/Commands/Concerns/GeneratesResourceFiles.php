@@ -421,14 +421,14 @@ trait GeneratesResourceFiles
 
         $listColumns = array_filter(
             $this->columns,
-            fn(array $col) => $this->getListType($col['type_name']) !== null,
+            fn(array $col) => $this->getListType($col['type'] ?? $col['type_name']) !== null,
         );
 
         $listColumns = array_slice(array_values($listColumns), 0, self::MAX_LIST_COLUMNS);
 
         foreach ($listColumns as $col) {
             $field = $col['name'];
-            $type = $this->getListType($col['type_name']);
+            $type = $this->getListType($col['type'] ?? $col['type_name']);
             $label = Str::headline($field);
             $width = $this->guessColumnWidth($type);
 
@@ -460,7 +460,7 @@ trait GeneratesResourceFiles
 
             // A foreign key becomes the relation field registered for it (customer_id → customerRelation).
             $relationType = app(RelationFieldRegistry::class)->typeForColumn($field);
-            $type = $relationType ?? $this->getDetailType($col['type_name']);
+            $type = $relationType ?? $this->getDetailType($col['type'] ?? $col['type_name']);
             $label = Str::headline($relationType !== null ? Str::beforeLast($field, '_id') : $field);
 
             $lines[] = "  - name: detailData.{$field}";
@@ -799,7 +799,7 @@ trait GeneratesResourceFiles
             return self::TYPE_MAP_DETAIL[$normalized];
         }
 
-        return self::LIST_TO_DETAIL_TYPE[ListColumnIntrospection::columnType($normalized) ?? ''] ?? 'text';
+        return self::LIST_TO_DETAIL_TYPE[ListColumnIntrospection::columnType($dbType) ?? ''] ?? 'text';
     }
 
     protected function getListType(string $dbType): ?string
@@ -810,7 +810,7 @@ trait GeneratesResourceFiles
             return null;
         }
 
-        return ListColumnIntrospection::columnType($normalized) ?? 'text';
+        return ListColumnIntrospection::columnType($dbType) ?? 'text';
     }
 
     protected function guessColumnWidth(string $yamlType): int
