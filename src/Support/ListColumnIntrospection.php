@@ -26,13 +26,14 @@ use Throwable;
 final class ListColumnIntrospection
 {
     /**
-     * DB column type (the `type_name` Schema::getColumns() reports on MySQL/
-     * MariaDB, PostgreSQL and SQLite) → list column type. Types missing here
-     * render as text — `year` on purpose: the number format would group it
-     * (`2.026`).
+     * DB column type (the base name of the type Schema::getColumns() reports on
+     * MySQL/MariaDB, PostgreSQL and SQLite) → list column type. Types missing
+     * here render as text — `year` on purpose: the number format would group it
+     * (`2.026`). A `tinyint` is a number; only `tinyint(1)` — the boolean of
+     * MySQL and SQLite — is a bool ({@see columnType()}).
      */
     public const COLUMN_TYPE_MAP = [
-        'tinyint' => 'bool',
+        'tinyint' => 'number',
         'boolean' => 'bool',
         'bool' => 'bool',
         'int' => 'number',
@@ -92,12 +93,24 @@ final class ListColumnIntrospection
     }
 
     /**
-     * The list column type of a DB column type (`varchar(255)` → null,
-     * `tinyint(1)` → `bool`), or null when it renders as plain text.
+     * The list column type of a DB column type, or null when it renders as
+     * plain text. Takes the full type Schema::getColumns() reports as `type`
+     * (`varchar(255)` → null, `smallint unsigned` → `number`): `tinyint(1)` is
+     * a boolean (`bool`), every other tinyint (`tinyint unsigned`,
+     * `tinyint(3)`) a small number — a probability of 37 must never show as a
+     * yes/no cell.
      */
     public static function columnType(string $dbType): ?string
     {
-        return self::COLUMN_TYPE_MAP[mb_strtolower((string) preg_replace('/\(.*\)/', '', $dbType))] ?? null;
+        $dbType = mb_strtolower(mb_trim($dbType));
+
+        if (preg_match('/^tinyint\s*\(\s*1\s*\)/', $dbType) === 1) {
+            return 'bool';
+        }
+
+        $baseType = preg_split('/[\s(]/', $dbType, 2)[0] ?? '';
+
+        return self::COLUMN_TYPE_MAP[$baseType] ?? null;
     }
 
     /**
@@ -109,7 +122,7 @@ final class ListColumnIntrospection
     {
         $types = [];
         foreach (SchemaColumnCache::columns($table) as $name => $column) {
-            $type = self::columnType((string) $column['type_name']);
+            $type = self::columnType((string) ($column['type'] ?? $column['type_name']));
             if ($type !== null) {
                 $types[$name] = $type;
             }

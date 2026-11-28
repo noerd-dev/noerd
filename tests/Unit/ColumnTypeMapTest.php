@@ -13,6 +13,7 @@ uses(TestCase::class);
  | `int`/`mediumint`, PostgreSQL `int4`/`numeric`, SQLite `integer`/`real`. Every
  | spelling of a numeric, boolean, date or time column must get the same list
  | column type — and the generator's detail field type follows the list map.
+ | Only `tinyint(1)` is a boolean: every other tinyint holds a small number.
  */
 
 function zzDetailTypeOf(string $dbType): string
@@ -38,6 +39,13 @@ it('maps every database spelling of a column type to its list column type', func
     'mysql mediumint' => ['mediumint', 'number'],
     'mysql bigint' => ['bigint', 'number'],
     'mysql tinyint(1)' => ['tinyint(1)', 'bool'],
+    'mysql tinyint(1) unsigned' => ['tinyint(1) unsigned', 'bool'],
+    'mysql tinyint unsigned' => ['tinyint unsigned', 'number'],
+    'mariadb tinyint(3) unsigned' => ['tinyint(3) unsigned', 'number'],
+    'mysql tinyint(4)' => ['tinyint(4)', 'number'],
+    'tinyint without width' => ['tinyint', 'number'],
+    'mysql smallint unsigned' => ['smallint unsigned', 'number'],
+    'mysql bigint unsigned' => ['bigint unsigned', 'number'],
     'mysql decimal(10,2)' => ['decimal(10,2)', 'number'],
     'mysql time' => ['time', 'time'],
     'mysql year' => ['year', null],
@@ -47,6 +55,10 @@ it('maps every database spelling of a column type to its list column type', func
     'pgsql numeric' => ['numeric', 'number'],
     'pgsql float8' => ['float8', 'number'],
     'pgsql bool' => ['bool', 'bool'],
+    'pgsql boolean' => ['boolean', 'bool'],
+    'pgsql double precision' => ['double precision', 'number'],
+    'pgsql timestamp without time zone' => ['timestamp(0) without time zone', 'datetime'],
+    'pgsql character varying' => ['character varying(255)', null],
     'pgsql timestamptz' => ['timestamptz', 'datetime'],
     'pgsql timetz' => ['timetz', 'time'],
     'sqlite integer' => ['integer', 'number'],
@@ -63,6 +75,7 @@ it('derives the generated detail field type from the list map', function (string
     'pgsql numeric' => ['numeric', 'number'],
     'sqlite real' => ['real', 'number'],
     'boolean' => ['tinyint(1)', 'checkbox'],
+    'tinyint number' => ['tinyint unsigned', 'number'],
     'date' => ['date', 'date'],
     'time' => ['time', 'time'],
     'datetime' => ['datetime', 'datetime-local'],

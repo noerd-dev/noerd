@@ -127,8 +127,8 @@ The CSV export writes amounts without the currency symbol.
 | `relationLink` | Clickable chip that opens the related record as a modal: `modalRoute` (preferred) and/or `modalComponent` (fallback) name the target, `idField` the row field holding its id (default `id`), `idParam` the argument it is passed as (default `modelId`, in both modes). Without a resolvable target the value renders as plain text |
 
 **Automatic typing:** Columns without an explicit `type` are typed from the database schema
-(`boolean` → `bool`, every integer, decimal and float spelling of MySQL, PostgreSQL and SQLite →
-`number`, `date`/`datetime`/`timestamp` and `time` → matching type; `year` stays text), and columns whose
+(`boolean` → `bool` — on MySQL and SQLite only `tinyint(1)`; any other `tinyint` is a small number —,
+every integer, decimal and float spelling of MySQL, PostgreSQL and SQLite → `number`, `date`/`datetime`/`timestamp` and `time` → matching type; `year` stays text), and columns whose
 field mirrors a `type: select` field in the paired detail YAML (`{x}-list` → `{x}-detail`) render
 as translated badges automatically. An explicit `type` or own `options` always wins.
 
