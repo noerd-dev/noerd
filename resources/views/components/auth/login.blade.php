@@ -46,7 +46,15 @@ new #[Layout('noerd::layouts.auth')] class extends Component {
 
         $this->ensureIsNotRateLimited();
 
-        if (! NoerdAuth::guard()->attempt(['login' => $this->login, 'password' => $this->password], $this->remember)) {
+        // Only the noerd user provider knows `login` (e-mail address OR
+        // username). With usernames off the credentials stay `email`, so a
+        // host that points the noerd provider at a plain Eloquent driver and a
+        // model of its own (an operator console) keeps signing in.
+        $credentials = NoerdAuth::usernameLoginEnabled()
+            ? ['login' => $this->login, 'password' => $this->password]
+            : ['email' => mb_trim($this->login), 'password' => $this->password];
+
+        if (! NoerdAuth::guard()->attempt($credentials, $this->remember)) {
             RateLimiter::hit($this->throttleKey());
             RateLimiter::hit($this->ipThrottleKey());
 

@@ -30,7 +30,7 @@ class LandingPage
             return $home;
         }
 
-        $apps = (TenantHelper::getSelectedTenant()?->tenantApps ?? collect())
+        $apps = (TenantHelper::getSelectedTenant()->tenantApps ?? collect())
             ->filter(fn(TenantApp $app): bool => ! $app->pivot->getAttribute('is_hidden')
                 && (bool) $app->is_active
                 && AccessHelper::canAccessApp($app->name)

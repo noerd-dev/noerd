@@ -288,13 +288,32 @@ class NoerdUser extends Authenticatable implements HasLocalePreference
         static::saving(function (self $user): void {
             // A blank sign-in name is no name; a username is stored lowercase.
             // The e-mail address keeps the case it was entered in.
-            $email = mb_trim((string) $user->email);
-            $username = mb_strtolower(mb_trim((string) $user->username));
+            //
+            // Only an attribute the model CARRIES is touched: assigning one
+            // that was never loaded marks it dirty, and the save would then
+            // write it — `username = NULL` over a partial select, or into a
+            // table without that column (before the migration ran, or a
+            // subclass with a table of its own).
+            $attributes = $user->getAttributes();
+            $hasEmail = array_key_exists('email', $attributes);
+            $hasUsername = array_key_exists('username', $attributes);
 
-            $user->email = $email === '' ? null : $email;
-            $user->username = $username === '' ? null : $username;
+            if ($hasEmail) {
+                $email = mb_trim((string) $user->email);
+                $user->email = $email === '' ? null : $email;
+            }
 
-            if ($user->email === null && $user->username === null) {
+            if ($hasUsername) {
+                $username = mb_strtolower(mb_trim((string) $user->username));
+                $user->username = $username === '' ? null : $username;
+            }
+
+            // An attribute that was not loaded is unknown for a stored account
+            // (a partial select) — only a new one is known to lack it.
+            $emailMissing = $hasEmail ? $user->email === null : ! $user->exists;
+            $usernameMissing = $hasUsername ? $user->username === null : ! $user->exists;
+
+            if ($emailMissing && $usernameMissing) {
                 throw new InvalidArgumentException('An account needs an e-mail address or a username.');
             }
 

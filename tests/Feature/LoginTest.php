@@ -3,15 +3,22 @@
 declare(strict_types=1);
 
 use Illuminate\Auth\Events\Login;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
 use Noerd\Enums\Profile;
+use Noerd\Helpers\NoerdAuth;
 use Noerd\Listeners\RecordLogin;
 use Noerd\Models\NoerdLogin;
 use Noerd\Models\NoerdUser;
 use Noerd\Models\Tenant;
 use Noerd\Models\TenantApp;
+use Noerd\Support\NoerdUserProvider;
+use Noerd\Tests\Support\ZzConsoleUser;
 use Noerd\Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
@@ -177,6 +184,88 @@ describe('sign-in name', function (): void {
             ->toThrow(InvalidArgumentException::class)
             ->and(fn() => NoerdUser::factory()->create(['username' => 'jane@example.com']))
             ->toThrow(InvalidArgumentException::class);
+    });
+});
+
+describe('a host account model of its own', function (): void {
+    beforeEach(function (): void {
+        // noerd's login log references noerd_users; a host with accounts of
+        // its own records them elsewhere (it rebinds RecordLogin).
+        Event::fake([Login::class]);
+
+        Schema::create('zz_console_users', function (Blueprint $table): void {
+            $table->id();
+            $table->string('name')->nullable();
+            $table->string('email')->unique();
+            $table->string('password');
+            $table->rememberToken();
+            $table->unsignedBigInteger('selected_tenant_id')->nullable();
+            $table->boolean('super_admin')->default(false);
+            $table->string('api_token')->nullable();
+            $table->timestamps();
+        });
+
+        $this->consoleUser = ZzConsoleUser::query()->create([
+            'name' => 'Operator',
+            'email' => 'operator@example.test',
+            'password' => bcrypt('password'),
+        ]);
+    });
+
+    it('signs in through a plain Eloquent provider while usernames are off', function (): void {
+        config(['auth.providers.' . NoerdAuth::providerName() => ['driver' => 'eloquent', 'model' => ZzConsoleUser::class]]);
+        Auth::forgetGuards();
+
+        Livewire::test('noerd::auth.login')
+            ->set('login', 'operator@example.test')
+            ->set('password', 'password')
+            ->set('remember', true)
+            ->call('authenticate')
+            ->assertHasNoErrors();
+
+        expect(NoerdAuth::user())->toBeInstanceOf(ZzConsoleUser::class)
+            ->and(NoerdAuth::id())->toBe($this->consoleUser->id);
+    });
+
+    it('looks the sign-in name up in the model the noerd provider is configured with', function (): void {
+        config([
+            'noerd.features.username_login' => true,
+            'auth.providers.' . NoerdAuth::providerName() => ['driver' => NoerdUserProvider::DRIVER, 'model' => ZzConsoleUser::class],
+        ]);
+        Auth::forgetGuards();
+
+        // A backend account with the same address must not be the one found.
+        NoerdUser::factory()->create(['email' => 'operator@example.test', 'password' => bcrypt('password')]);
+
+        Livewire::test('noerd::auth.login')
+            ->set('login', 'Operator@Example.test')
+            ->set('password', 'password')
+            ->call('authenticate')
+            ->assertHasNoErrors();
+
+        expect(NoerdAuth::user())->toBeInstanceOf(ZzConsoleUser::class)
+            ->and(NoerdAuth::id())->toBe($this->consoleUser->id);
+    });
+
+    it('saves an account whose table has no username column', function (): void {
+        $this->consoleUser->update(['name' => 'Renamed']);
+
+        expect($this->consoleUser->fresh()->name)->toBe('Renamed')
+            ->and(array_key_exists('username', $this->consoleUser->getAttributes()))->toBeFalse();
+    });
+});
+
+describe('saving an account loaded in part', function (): void {
+    it('neither writes nor demands a sign-in name it did not load', function (): void {
+        $user = NoerdUser::factory()->create(['username' => 'm.muster']);
+
+        $partial = NoerdUser::query()->select(['id', 'name'])->findOrFail($user->id);
+        $partial->name = 'Renamed';
+        $partial->save();
+
+        expect($partial->getAttributes())->not->toHaveKeys(['email', 'username'])
+            ->and($user->fresh()->username)->toBe('m.muster')
+            ->and($user->fresh()->name)->toBe('Renamed');
     });
 });
 

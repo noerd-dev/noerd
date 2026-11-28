@@ -29,7 +29,17 @@ class NoerdUserProvider extends EloquentUserProvider
     public function retrieveByCredentials(#[SensitiveParameter] array $credentials): ?Authenticatable
     {
         if (array_key_exists('login', $credentials)) {
-            return is_string($credentials['login']) ? NoerdUser::findForLogin($credentials['login']) : null;
+            if (! is_string($credentials['login'])) {
+                return null;
+            }
+
+            // The model this provider is configured with — a host may point it
+            // at a NoerdUser subclass with a table of its own.
+            $model = $this->createModel();
+
+            return $model instanceof NoerdUser
+                ? $model::findForLogin($credentials['login'])
+                : parent::retrieveByCredentials(['email' => mb_trim($credentials['login'])]);
         }
 
         return parent::retrieveByCredentials($credentials);
