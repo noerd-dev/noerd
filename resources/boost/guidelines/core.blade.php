@@ -72,7 +72,8 @@ folder — read the page before building the feature. Paths such as `src/…`, `
   never another `x-data="{ open: false }"` + `role="menu"` panel; a record's menu goes into the
   `actions` slot of `<x-noerd::tabs>`. Only a popover carrying a form keeps its own Alpine scope.
   Reference: `docs/action-menu.md`.
-- **Yes/no settings are switches:** a hand-built boolean input is `<x-noerd::toggle wire:model.live="…" :label="…" :description="…" />`
+- **Yes/no settings are switches:** a settings YAML's `type: checkbox` renders as one by itself (the
+  `settings` theme's `checkbox` element, `helpText` written out as the description); a hand-built boolean input is `<x-noerd::toggle wire:model.live="…" :label="…" :description="…" />`
   (binds a boolean), never a select with "Yes"/"No" options. Filters with a third "all" state stay selects.
 - **File uploads** are the shipped `<livewire:noerd::dropzone wire:model="files" :rules="[...]" multiple />`,
   never a hand-rolled `WithFileUploads` drop target. The dropzone uploads in batches that fit PHP's

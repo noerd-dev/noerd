@@ -216,3 +216,36 @@ it('ignores store() when the object-write gate denies a declared settings model'
     expect(NoerdSettings::where('tenant_id', $tenantId)->exists())->toBeFalse()
         ->and(ZzSettingsProfile::where('tenant_id', $tenantId)->exists())->toBeFalse();
 });
+
+it('renders a checkbox of a settings page as a switch with its help text written out', function (): void {
+    File::put(base_path('app-configs/zzsettingsapp/settings/zz-settings-switch-page.yml'), implode("\n", [
+        'title: Switch Fixture',
+        'fields:',
+        '  - name: detailData.zz_enabled',
+        '    label: Zz Enable Feature',
+        '    type: checkbox',
+        '    helpText: Zz explains what the switch does.',
+    ]));
+
+    Livewire::component('zz-settings-switch-page', new class extends Component {
+        use NoerdSettingsPage;
+
+        public array $settingsModels = ['detailData' => NoerdSettings::class];
+
+        public function render(): string
+        {
+            return <<<'BLADE'
+                <div><x-noerd::tab-content :layout="$pageLayout" :modelId="$modelId" /></div>
+                BLADE;
+        }
+    });
+
+    Livewire::test('zz-settings-switch-page')
+        ->assertSeeHtml('role="switch"')
+        ->assertSeeHtml('wire:model="detailData.zz_enabled"')
+        ->assertSee('Zz Enable Feature')
+        // Written out as the description, not hidden in a tooltip.
+        ->assertSee('Zz explains what the switch does.')
+        ->assertDontSeeHtml('type="checkbox"
+                class="text-brand-primary');
+});

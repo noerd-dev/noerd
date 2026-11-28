@@ -212,6 +212,10 @@ busting that ends in the trait tail. Trait mechanics are covered by
 
 ## Switches for yes/no settings
 
+In a settings YAML a `type: checkbox` field already renders as a switch: the `settings` theme
+ships its own `checkbox` element, an `<x-noerd::toggle>` whose description is the field's
+`helpText`, written out instead of hidden in a tooltip.
+
 A boolean setting on a hand-built screen is a switch, never a select with "Yes" and "No":
 
 ```blade
