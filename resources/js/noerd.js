@@ -513,7 +513,19 @@ document.addEventListener('alpine:init', () => {
                 if (open) {
                     const active = document.activeElement;
                     this._returnFocus = active && this.$root.contains(active) ? active : null;
-                    this.$nextTick(() => this.focusItem(0));
+                    // A menu with its own search field ([data-noerd-action-menu-autofocus])
+                    // opens on that field; ArrowDown then moves into the entries.
+                    this.$nextTick(() => {
+                        const autofocus = this.$root.querySelector('[data-noerd-action-menu-autofocus]');
+
+                        if (autofocus && autofocus.offsetParent !== null) {
+                            autofocus.focus();
+
+                            return;
+                        }
+
+                        this.focusItem(0);
+                    });
 
                     return;
                 }
