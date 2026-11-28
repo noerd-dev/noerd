@@ -10,7 +10,10 @@ action dropdown of a list column with `actions:` is built on the same component 
 Keyboard: opening the menu focuses its first entry; Arrow Down/Up, Home and End move between the
 entries (`role="menuitem"`), Arrow Down on the closed trigger opens it, Escape and Tab close it,
 and closing hands the focus back to the trigger. The behaviour is the Alpine component
-`noerdActionMenu` of `noerd.js` — a custom trigger keeps toggling `open = ! open`.
+`noerdActionMenu` of `noerd.js` — a custom trigger keeps toggling `open = ! open`. A menu with a
+search field of its own marks it `data-noerd-action-menu-autofocus`: opening focuses that field
+instead of the first entry, and Arrow Down moves from it into the entries (the tenant switcher does
+this from 8 tenants on).
 
 ## Basic usage
 

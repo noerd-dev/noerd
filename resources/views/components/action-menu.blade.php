@@ -22,7 +22,8 @@
 
     Keyboard (noerdActionMenu in noerd.js): opening focuses the first entry,
     Arrow keys / Home / End move between the entries, Escape closes the menu and
-    returns the focus to the trigger.
+    returns the focus to the trigger. A search field inside the panel marked
+    `data-noerd-action-menu-autofocus` takes the focus on opening instead.
 --}}
 
 @php

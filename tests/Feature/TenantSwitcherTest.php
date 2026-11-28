@@ -157,3 +157,23 @@ it('shows the switcher to a super admin of a single membership when more tenants
     Livewire::test('noerd::layout.quick-menu')
         ->assertSeeLivewire('noerd::layout.tenant-switcher');
 });
+
+it('offers a search field from eight tenants on', function (): void {
+    $member = createMemberWithTenants(8);
+
+    $this->actingAs($member['user']);
+
+    Livewire::test('noerd::layout.tenant-switcher')
+        ->assertSeeHtml('data-noerd-action-menu-autofocus')
+        ->assertSee(__('No results found'));
+});
+
+it('offers no search field below eight tenants', function (): void {
+    $member = createMemberWithTenants(7);
+
+    $this->actingAs($member['user']);
+
+    Livewire::test('noerd::layout.tenant-switcher')
+        ->assertDontSeeHtml('data-noerd-action-menu-autofocus')
+        ->assertSee('Tenant 7');
+});
