@@ -23,7 +23,7 @@ The locale list is fixed in the core (`Noerd\Support\Locales::SUPPORTED`) and ca
 tenant or a project — every entry needs ICU data and a Carbon translation set:
 
 `de-DE`, `de-AT`, `de-CH`, `en-US`, `en-GB`, `en-IE`, `fr-FR`, `fr-CH`, `it-IT`, `it-CH`, `nl-NL`,
-`nl-BE`, `es-ES`, `pt-PT`, `pl-PL`, `cs-CZ`, `da-DK`, `sv-SE`, `nb-NO`, `fi-FI`
+`nl-BE`, `es-ES`, `pt-PT`, `pl-PL`, `cs-CZ`, `da-DK`, `sv-SE`, `nb-NO`, `fi-FI`, `ro-RO`, `bg-BG`
 
 `Locales::defaultFor('de')` maps a bare language to its default locale (`de-DE`, `en-US`, …),
 `Locales::options()` produces the picker labels

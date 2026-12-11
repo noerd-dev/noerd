@@ -41,6 +41,8 @@ final class Locales
         'sv-SE',
         'nb-NO',
         'fi-FI',
+        'ro-RO',
+        'bg-BG',
     ];
 
     public const DEFAULT = 'en-US';
@@ -64,6 +66,8 @@ final class Locales
         'nb' => 'nb-NO',
         'no' => 'nb-NO',
         'fi' => 'fi-FI',
+        'ro' => 'ro-RO',
+        'bg' => 'bg-BG',
     ];
 
     public static function isSupported(?string $locale): bool
