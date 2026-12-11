@@ -34,6 +34,8 @@ it('derives the default locale of a language', function (): void {
     expect(Locales::defaultFor('de'))->toBe('de-DE')
         ->and(Locales::defaultFor('en'))->toBe('en-US')
         ->and(Locales::defaultFor('fr'))->toBe('fr-FR')
+        ->and(Locales::defaultFor('ro'))->toBe('ro-RO')
+        ->and(Locales::defaultFor('bg'))->toBe('bg-BG')
         ->and(Locales::defaultFor('de-CH'))->toBe('de-CH')
         ->and(Locales::defaultFor('de-XX'))->toBe('de-DE')
         ->and(Locales::defaultFor('xx'))->toBe(Locales::DEFAULT)

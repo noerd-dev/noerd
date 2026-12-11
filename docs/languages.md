@@ -88,6 +88,10 @@ stored per user (`noerd_user_settings.locale`, exposed as `NoerdUser::$locale`) 
 every request — including Livewire updates — by the `Noerd\Middleware\SetUserLocale`
 middleware, which noerd pushes onto the global `web` group (see [Authentication](auth.md)).
 
+A language that is switched off in the selected tenant is no longer used there: whoever had chosen
+it sees the tenant's default language. The choice stays stored and counts again in a tenant that
+offers it.
+
 ---
 
 ## 2. Content languages in Setup Collections
