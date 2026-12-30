@@ -207,7 +207,7 @@ class NoerdServiceProvider extends ServiceProvider
             $view->with('showSidebar', ShellState::sidebarVisible());
         });
 
-        $this->bootConsole();
+        $this->bootPublishingAndCommands();
     }
 
     /**
@@ -316,7 +316,7 @@ class NoerdServiceProvider extends ServiceProvider
     /**
      * Publishable assets/config and the artisan commands — console only.
      */
-    private function bootConsole(): void
+    private function bootPublishingAndCommands(): void
     {
         // Publishing runs ONLY in console: a live web request must never write
         // to public/ (concurrent requests race on the copy, and a production
